@@ -11,11 +11,11 @@ Does every finite graph with minimum degree at least 3 contain a cycle of length
 A *3-side* of a cubic graph is a vertex set X with exactly three edges leaving it. *Contracting* a 3-side replaces it by one vertex. An *atom* is a simple 3-edge-connected cubic graph in
 which every 3-edge-cut isolates a single vertex (for example K₄, K₃,₃, the Petersen graph; for 8 or more vertices these are the cyclically 4-edge-connected cubic graphs).
 
-**Theorem.** Let G be a connected simple cubic graph without bad cycles (otherwise apply this to a component). Then an atom with more than 18 vertices arises from G as follows: if G has an edge-cut with at most two edges, first replace G by X + xy, where X is a
+**Theorem.** Let G be a connected simple cubic graph without bad cycles (otherwise apply this to a component). Then an atom with more than 20 vertices arises from G as follows: if G has an edge-cut with at most two edges, first replace G by X + xy, where X is a
 minimal vertex set with at most two edges leaving it and xy joins the ends of those edges in X; then contract some disjoint 3-sides. The atoms meant are those met in the recursion of
 Step 3 below, for any choice of the first vertex r (r = x in the second case).
 
-There is no assumption on the number of vertices of G: infinitely many graphs are excluded at once. The value 18 comes from a finite computation.
+There is no assumption on the number of vertices of G: infinitely many graphs are excluded at once. The value 20 comes from a finite computation (a first version of this note had 18).
 
 ## Proof
 
@@ -45,8 +45,8 @@ edges, so it lies inside X, outside X, or passes through X exactly once. So:
 **Step 4 (domination).** Suppose type P' is contained in type P, componentwise after some permutation of the three edges. If an assignment of types to the vertices of an atom creates no bad cycle, then replacing P by P' (with that permutation) creates none, and the resulting type of V∖{r} can only
 become smaller. So it is enough to keep a set 𝓛 of types such that every type that occurs contains a member of 𝓛.
 
-**Step 5 (closure).** Let 𝓛 contain ({1},{1},{1}). For each atom H with at most 18 vertices, each vertex r of H, and each assignment of members of 𝓛, in all orientations, to the other vertices that creates no bad cycle avoiding r, make sure that the type of V∖{r} contains a member of 𝓛. The computation starts with
-𝓛 = {({1},{1},{1})}, adds what is missing, and stops with the following four types, on 1, 3, 7 and 15 vertices ([a,b] is the set of integers from a to b):
+**Step 5 (closure).** Let 𝓛 contain ({1},{1},{1}). For each atom H with at most 20 vertices, each vertex r of H, and each assignment of members of 𝓛, in all orientations, to the other vertices that creates no bad cycle avoiding r, make sure that the type of V∖{r} contains a member of 𝓛. The computation starts with
+𝓛 = {({1},{1},{1})}, adds what is missing, and stops with the following four types, found on pieces with 1, 3, 7 and 15 vertices (these sizes are not used in the proof; [a,b] is the set of integers from a to b):
 
 | S₀₁ | S₀₂ | S₁₂ |
 |---|---|---|
@@ -55,33 +55,42 @@ become smaller. So it is enough to keep a set 𝓛 of types such that every type
 | [3,7] | [3,7] | [4,7] |
 | [4,15] | [4,15] | [6,15] |
 
-By induction on |X| with Step 3, if all atoms that arise have at most 18 vertices and G' has no bad cycle inside X, then the type of every 3-side X contains a member of 𝓛.
+By induction on |X| with Step 3, if all atoms that arise have at most 20 vertices and G' has no bad cycle inside X, then the type of every 3-side X contains a member of 𝓛.
 
-**Step 6 (end).** Suppose all atoms arising from G have at most 18 vertices. If G is 3-edge-connected, Step 3 gives an atom H and an assignment of types to all its vertices without bad cycles, so by Step 4 one with members of 𝓛. If not, take r = x in G' = X + xy. The edge e becomes an edge e' of H at r, the cycles of G' avoiding e
-correspond as above to the cycles of H avoiding e', and there is an assignment of members of 𝓛 to all vertices of H without bad cycles avoiding e'. The computation checks every atom with at most 18 vertices, every edge e' and every assignment, and finds neither. ∎
+**Step 6 (end).** Suppose all atoms arising from G have at most 20 vertices. If G is 3-edge-connected, Step 3 gives an atom H and an assignment of types to all its vertices without bad cycles, so by Step 4 one with members of 𝓛. If not, take r = x in G' = X + xy. The edge e becomes an edge e' of H at r, the cycles of G' avoiding e
+correspond as above to the cycles of H avoiding e', and there is an assignment of members of 𝓛 to all vertices of H without bad cycles avoiding e'. The computation checks every atom with at most 20 vertices, every edge e' and every assignment, and finds neither. ∎
 
 In Step 6 for G' = X + xy, the sides contracted do not contain x, so e is never inside one of them, and the induction of Step 5 applies to them.
 
+**Addition (only K₄ and K₃,₃).** For the atoms with 8 to 20 vertices the computation finds no assignment at all in Step 5: already the cycles avoiding r cannot all be good. So let X be a 3-side of a 3-edge-connected cubic graph with no bad cycle inside X.
+Then the recursion of Step 3 applied to X meets an atom with more than 20 vertices, or it meets only K₄ and K₃,₃. (Take an atom H met in the recursion, with r the vertex that stands for the outside. If no atom met has more than 20 vertices, then by Step 5 the types of the contracted sides contain members of 𝓛, which gives an assignment for H.)
+
 ## Computation
 
-- `atoms_fast.py` generates the atoms: K₄, the cube, and all graphs obtained by joining two subdivided non-adjacent edges (Wormald, 1979). The numbers for 4, 6, …, 18 vertices are 1, 1, 2, 5, 18, 84, 607, 6100, equal to the known counts.
-- `src/main.rs` does the closure for all atoms with at most 18 vertices, with sets stored as 128-bit masks. No length above 127 occurs (the overflow counter is 0), so the bad lengths are 4, 8, 16, 32, 64. No job was cut off. Output: `run.txt`, `run18_2cuts.txt`.
+- `atoms_fast.py` generates the atoms: K₄, the cube, and all graphs obtained by joining two subdivided non-adjacent edges (Wormald, 1979). The numbers for 4, 6, …, 20 vertices are 1, 1, 2, 5, 18, 84, 607, 6100, 78824, equal to OEIS A175847. The list is in `atoms_20.txt.gz`.
+- `src/main.rs` does the closure for all atoms with at most 20 vertices, with sets stored as 128-bit masks. No length above 127 occurs (the overflow counter is 0), so the lengths tested are 4, 8, 16, 32, 64. Larger powers of 2 are not used, that is, the theorem already holds for graphs that avoid only these five lengths. No job was cut off. Output: `run20.txt` (vertices r only), `run20_2cuts.txt` (vertices r and edges e'); for 18: `run.txt`, `run18_2cuts.txt`.
 - *Control.* Forbidding only the lengths 4 and 8, the same program finds a cubic graph on 24 vertices, the order of the known examples of Markström.
-- `verify.py` is a second program without shared code (integer sets, cycles from networkx). It repeats the closure for atoms with at most 10 vertices, with the same four types. It also takes all 3-connected cubic graphs with at most 12 vertices: among the 872 pairs (G,r), the 8 without a bad cycle
+- `check/src/main.rs` is a second program for the same range, with another algorithm: it takes the four types as given and only verifies Steps 5 and 6; it makes no list of cycles, but adds vertices along an ear decomposition and searches paths depth-first. Output: `check/run_check.txt`.
+  It fails, as it should, if the fourth type is removed or if only the lengths 4 and 8 are forbidden. It reads the same list of atoms. Lengths above 127 are dropped, which has no effect: only lengths up to 64 are tested, and the four types contain only lengths up to 15.
+- `verify.py` is a third program without shared code (integer sets, cycles from networkx). It repeats the closure for atoms with at most 10 vertices, with the same four types. It also takes all 3-connected cubic graphs with at most 12 vertices: among the 872 pairs (G,r), the 8 without a bad cycle
   avoiding r all have a type containing one of the four, and every pair (G,e) has a bad cycle avoiding e. It reads the list of atoms produced by `atoms_fast.py`.
-- A reviewer (a separate Claude Sonnet agent) wrote a third program, with its own generator, and obtained the same four types for atoms with at most 12 vertices; it also reran `src/main.rs` up to 18 with the same node counts, and tested Step 3 on 124 random composite graphs.
+- A reviewer (a separate Claude Sonnet agent) wrote a further program, with its own generator, and obtained the same four types for atoms with at most 12 vertices; it also reran `src/main.rs` up to 18 with the same node counts, and tested Step 3 on 124 random composite graphs.
+- For the version with 20 vertices another reviewer (also a Claude Sonnet agent) checked all 85642 graphs of the list (simple, cubic, every edge-cut with at most three edges isolates a vertex, pairwise non-isomorphic), and wrote one more closure program. That program found the same four types for atoms with at most 14 vertices, and
+  the same assignments (28 for K₄, 12 for K₃,₃, none else) for all atoms with at most 16 vertices, 305 of those with 18 and 1314 of those with 20. That the list is complete for 20 vertices rests on Wormald's theorem and on the agreement with the known count.
 
 ## What this does not say
 
 - Nothing about graphs with vertices of degree greater than 3.
 - We did not find a result of this kind in the literature, but the search was limited, so it may be known.
-- Atoms with more than 18 vertices are not excluded. Exhaustive searches by others cover all small graphs (for cubic graphs, up to 48 vertices according to a 2026 preprint of Ducoffe and Dumitru, not checked here); this result is of a different kind, since the total size is not bounded.
+- Atoms with more than 20 vertices are not excluded. Exhaustive searches by others cover all small graphs (for cubic graphs, up to 48 vertices according to a 2026 preprint of Ducoffe and Dumitru, not checked here); this result is of a different kind, since the total size is not bounded.
 
 ## Reproduce
 
-    PYTHONHASHSEED=0 python atoms_fast.py 18        # needs networkx; writes atoms_18.txt
+    gunzip -k atoms_20.txt.gz                       # or: PYTHONHASHSEED=0 python atoms_fast.py 20 (needs networkx, slow)
     cargo build --release
-    target/release/pow2 atoms_18.txt 18 1 40000000000 100000
+    target/release/pow2 atoms_20.txt 20 1 40000000000 100000      # about 70 minutes with 24 threads
+    cargo build --release --manifest-path check/Cargo.toml
+    check/target/release/check atoms_20.txt 4 20
     python verify.py 10 12
 
 The arguments of `pow2` are: file, largest atom, 1 to include holes at edges, node limit per job, size limit of a piece (neither limit is reached).

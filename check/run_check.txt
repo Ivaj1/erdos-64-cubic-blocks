@@ -1,0 +1,4 @@
+n 4..18 atoms 6818 nodes(V) 686765925 nodes(E) 913145519 complete assignments(V) 40 failures 0
+VERIFIED
+n 20..20 atoms 78824 nodes(V) 12213215386 nodes(E) 15877993825 complete assignments(V) 0 failures 0
+VERIFIED

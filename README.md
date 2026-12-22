@@ -86,6 +86,12 @@ So (F1) follows for H and all its vertices r at once from a few unfillable subgr
 for 4, 6, …, 22 vertices are 1, 1, 2, 5, 18, 84, 607, 6100, 78824, 1195280, equal to OEIS A175847. Up to 20 vertices the list was also made with a separate program (`old/atoms_fast.py`, isomorphism test of networkx), and both lists have the same canonical forms (`cert gen 4 20 canon` and `cert old/atoms_20.txt 4 20 canon` print the same digest).
 `verify_cert.py` prints the numbers of lines per order, and `cert cert.txt 8 22 canon` shows that the lines of the certificate are pairwise non-isomorphic and are the same graphs that the generator makes (same digest).
 
+## Addition: 24 vertices, without certificate
+
+The same program also finished for all 20297600 atoms with 24 vertices (this number equals the next term of OEIS A175847): each of them has unfillable subgraphs without a common vertex, so (F1) holds for them as well, and the theorem with 24 in place of 22 follows.
+**This case rests on one program only.** No certificate was written (it would be too large for this repository), no second program checked it, and it is not part of the theorem above. It took four hours on a busy machine: `cert gen 24 24 out 24 nocert`; log: `run24_nocert.txt`.
+The program stops with an error as soon as one atom has no such subgraphs.
+
 ## Other checks
 
 - `old/src/main.rs` (closure computed from the single vertex, with a list of all cycles of each atom) finds the four types by itself, for all atoms with at most 20 vertices. `old/check/src/main.rs` verifies (F1), (F2), (F3) up to 20 vertices by trying all assignments for every atom, without the certificate. They need about 70 and 20 minutes with 24 threads. Outputs are next to them.

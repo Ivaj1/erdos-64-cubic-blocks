@@ -1,0 +1,5 @@
+1. library: 401 graphs, all unfillable, 26 s
+2. certificates: {8: 2, 10: 5, 12: 18, 14: 84, 16: 607, 18: 6100, 20: 78824, 22: 1195280} embedded copies 4397034 64 s
+3. K4 : 28 assignments away from a vertex, all contain one of the four types; none with a free edge
+3. K3,3 : 12 assignments away from a vertex, all contain one of the four types; none with a free edge
+ALL CHECKS PASSED 65 s

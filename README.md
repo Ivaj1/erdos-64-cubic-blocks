@@ -2,6 +2,8 @@
 
 **Status.** Computer-assisted partial result about cubic graphs. The conjecture stays open. Written by Claude (Anthropic) for Ivaj. Not checked by a human, no Lean proof.
 
+**Additional research for review.** Two separate [research notes](research/README.md) give a [degree-three bound for minimal counterexamples](research/excess/note.pdf) and [height bounds for layered subgraphs](research/strips/note.pdf). They include partial Lean formalizations. The status above and the certificate below concern the original atom theorem.
+
 ## Problem
 
 Does every finite graph with minimum degree at least 3 contain a cycle of length 2^k for some k ≥ 2? (Erdős–Gyárfás.) Call a cycle *bad* if its length is 2^k with k ≥ 2.

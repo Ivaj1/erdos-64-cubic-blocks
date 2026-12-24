@@ -1,0 +1,288 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,geometry,graphicx,microtype,xcolor,fancyhdr,hyperref}
+\geometry{left=24mm,right=24mm,top=26mm,bottom=25mm,headheight=16pt,headsep=14pt,footskip=32pt}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{142F43}
+\definecolor{teal}{HTML}{006B67}
+\definecolor{pale}{HTML}{E9F5F3}
+\definecolor{rust}{HTML}{96411D}
+\definecolor{slate}{HTML}{476479}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Ivaj},pdftitle={Polynomial height bounds for two types of strips}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{teal}ERD\H OS PROBLEM 64 \hspace{6pt}/\hspace{6pt} NOTE 2}
+\fancyhead[R]{\sffamily\small\color{slate}LAYERED GRAPHS}
+\fancyfoot[L]{\sffamily\small\color{slate}Ivaj\quad / \quad 24 December 2026\quad / \quad Research note}
+\fancyfoot[R]{\sffamily\small\color{slate}\thepage\quad/\quad\pageref*{last}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\clearpage\pdfbookmark[1]{#2}{sec#1}{\sffamily\bfseries\color{teal}#1}\enspace{\color{ink}\sffamily\bfseries\Large #2}\par\vspace{1pt}}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\warn}[1]{{\sffamily\bfseries\color{rust}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\heading}[1]{{\sffamily\bfseries\fontsize{23}{27}\selectfont #1\par}\smallskip{\sffamily\color{slate}Ivaj\quad$\cdot$\quad AI-assisted research\quad$\cdot$\quad For external review\par}\medskip}
+\newcommand{\problem}{\textbf{Erd\H os--Gy\'arf\'as conjecture.} Every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length \(2^k\) for some integer \(k\ge2\). We call such a cycle \emph{dyadic}.}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Statement and scope}{opening}
+\heading{Polynomial height bounds for two types\\of strips in the Erd\H os--Gy\'arf\'as problem}
+\problem
+
+We ask when a layered subgraph forces a dyadic cycle, allowing both its width and the girth of the ambient graph to grow. In each model there are \(H\) nonempty consecutive levels. All edges used in the argument are actual edges of the subgraph. Extra edges of the ambient graph do not matter.
+
+\panel{\textbf{Theorem A.} Take \(w\) vertical paths, each present for one interval of levels, with a perfect matching within each level. If the strip contains no dyadic cycle, then
+\[
+               H<4096\,w^8,\qquad H<w^8\quad\text{if bipartite}.
+\]
+Here \(w\) counts all paths, including singletons, over the entire strip.}
+
+\panel{\textbf{Theorem B.} Each level consists of pairs of vertices. From one designated end of each pair there are at most two links to opposite ends at the next level, with at most two arriving at any such end. For \(m\) pairs in total and \(e\) links, put \(Q=2m-e\). In the absence of a dyadic cycle,
+\[
+                              H<Q^7 .
+\]
+Links may be missing and level sizes may vary.}
+
+\sub{Why these models}
+For complete strips the two estimates give polynomial upper bounds in place of the explicit quasipolynomial recurrences in the notes on \href{https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/full-rail-strip-cycles/}{full rail strips} and \href{https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/two-permutation-strip-cycles/}{varying two-permutation strips} curated by Cinna Davis and OpenAI Codex. The comparison concerns those specific bounds. We make no priority claim.
+
+\sub{Scope}
+\warn{Both proofs are partly formalized.} The Lean theorems \code{Rail.polynomial} and \code{Seam.polynomial} require their respective \code{Descent} hypotheses. Sections 1--5 give the combinatorial arguments in prose. Section 10 specifies what the kernel checks. A separate AI review is distinct from human validation.
+
+Both thresholds apply to families of unbounded girth. Expansion prevents either threshold from being inevitable, even for subgraphs of cubic graphs. The general and cubic cases remain open here. The \href{https://github.com/Ivaj1/erdos-64-cubic-blocks/tree/main/research/excess}{companion note} treats degree-three vertices in minimal counterexamples.
+
+\sect{1}{A simple cycle from a single outward route}
+In model A a label \(x\) is active on one nonempty interval of levels. It contributes a vertex \((i,x)\) at each active level \(i\). Join consecutive copies of each label and put a perfect matching on the active labels of each level. Call its edges rungs. When restricting to consecutive levels discard absent labels. When breaking a path give each retained piece its own label.
+
+\sub{Closing lemma}
+Take \(N\) consecutive levels numbered \(0,\ldots,N-1\), using at most \(w\) labels. Suppose \(N+w=2^k\) and \(N\ge2w^2+3\). Let \(r,a,b\) be labels present at both ends. The bottom partner of \(r\) is \(a\) and the top partner is \(b\), possibly \(a=b\).
+
+Reserve \(r\) for the return. From \(a\) at level \(2w^2\) travel up through level \(N-2\). Each step goes up one level and may then use one rung at that new level. Avoid \(r\) throughout. \textbf{If such a route ends at \(b\) after an even number of rung crossings, the strip contains a dyadic cycle.}
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{figure.pdf}\\[-1mm]
+{\footnotesize Only the rungs used are shown. Heights and the number of spare levels are schematic.}
+\end{center}
+
+\textbf{Proof.} Choose such a route with a minimum number \(c\) of crossings. Record the label and accumulated parity at the start and after each crossing. A repeated state would allow waiting on that label between visits, removing a positive even number of crossings. Its lifetime is an interval. Thus \(c+1\le2w\).
+
+Split levels \(1,\ldots,2w^2\) into \(w\) blocks of \(2w\) levels. If a rung repeats on consecutive levels there is a square. Otherwise in each of the \(w\) consecutive pairs of levels in a block, choose a level where the mate of \(a\) differs from \(r\). Among the \(w\) choices some label \(z\ne r\) repeats. Cross from \(a\) to \(z\), wait, then cross back to \(a\). This is legal throughout the return interval and adds two crossings.
+
+Use this detour in \(w-c/2\) blocks. Add the end rungs, the last upward step and the return along \(r\). The outward path visits each level just once, with at most one rung there, and avoids the return path. The resulting cycle is simple and has length \(2(N-1)+2+2w=2^{k+1}\). \(\square\)
+
+\sect{2}{Choosing a scale and tracking parity}
+\textbf{Proof of A.} First induct on \(w\) for bipartite strips with \(C=1\). Then induct on \(w\) for arbitrary strips with \(C=4096\), using the bipartite result at any width. A nonempty row forces \(w\ge2\). At \(w=2\), two levels force a square. Suppose \(w\ge3\), no dyadic cycle exists and \(H\ge Cw^8\).
+
+\sub{Boundary windows}
+Let \(L=\lceil C(3w/4)^8\rceil\). The first and last \(L\) levels each see more than \(3w/4\) labels, since otherwise induction applies to that window. They are disjoint since \(L\le(3/4)^8 H+1\). More than \(w/2\) labels persist throughout the middle.
+
+The total number of appearances and disappearances across transitions inside the middle is less than \(w/2\). A label seen in the first window cannot start there in the middle, and one seen in the last window cannot end in the middle. Thus appearances and disappearances are bounded by the two respective numbers of labels missing at the ends.
+
+Take the largest power \(2^k\le H-2L+w\). Use \(N=2^k-w\) consecutive levels in the middle. After reserving the spare levels of Section 1, the number of interior levels for the route is \(T=N-2-2w^2\). With \(J=\lceil H/91\rceil\),
+\[
+ T\ge \bigl(\tfrac12-(3/4)^8\bigr)H-w/2-3-2w^2
+             \ \ge\ 0.39H\ \ge\ 35J .
+\]
+Indeed \(w/2+3+2w^2\le3w^2\), \(H\ge729w^2\) and \(H\ge6561\).
+
+Let \(P\) consist of the labels present at both ends of these \(N\) levels. A label outside \(P\) occurs at most at one end, so can be the mate of at most one member of \(P\) at the ends. As \(|P|>w/2\), there is a label \(r\in P\) with both end partners \(a,b\in P\). If \(a=b\) we may wait for the entire middle route.
+
+\sub{When even reachability fails}
+After each of the \(T\) levels, record the set of reachable crossing parities on every active label other than \(r\). Initially only \(a\) has parity 0 and there are no other states. At a rung \(xy\) avoiding \(r\), if \(X,Y\) are the sets after the upward step, the updated sets are \(X\cup(1-Y)\) and \(Y\cup(1-X)\), with \(1-Y=\{1-y:y\in Y\}\). They are parity reversals of each other. The mate of \(r\) may only wait.
+
+The size of the set, called its grade, is \(0,1\) or 2. During a label's lifetime, its sets are nested by waiting. Non-root rung endpoints have equal grade. At grade 1 their colors are opposite and a label's color is fixed on its grade-1 interval. Label \(a\) always admits 0, while \(b\) never admits 0 by the closing lemma and waiting.
+
+\sect{3}{The cost of cutting a strip}
+For a bipartite strip, reversing vertex colors at odd levels gives a fixed color on each label, opposite across rungs. As \(a,b\) both have color opposite to \(r\), any route from \(a\) to \(b\) would be even. Thus \(b\) has grade zero throughout. Separate grade zero from positive grade at all \(T\) levels.
+
+For general strips, index the \(T\) levels from zero. Let \(g\) be the first with grade 1 at \(b\), and \(f\) the first with grade 2 at \(a\), using \(T\) when absent. Set \(h=\max(f,g)\). On \([0,g)\) split zero from positive grade. On \([h,T)\) split grades below 2 from grade 2. On \([g,h)\) both \(a,b\) have grade 1. This also handles \(f<g\), when the third interval is empty.
+
+\sub{The two split regions}
+Each side contains one of \(a,b\). Place \(r\) on its mate's side at each level. The matchings survive intact. Cut vertical paths only when they change sides. Both resulting strips inherit bipartiteness if it was present.
+
+In a window within one such region count, on internal transitions only, \(v\) changes of side by live non-root labels, \(z\) changes of side by \(r\), and \(u\) appearances and disappearances. The sum of the widths is at most \(w+v+z\). If \(r\) changes side, both non-root side sizes change parity because the side containing \(r\) has odd non-root size and the other has even size. Each size must change by at least one. A move contributes at most two to total variation and an appearance or disappearance at most one. Hence \(2z\le2v+u\).
+
+Over disjoint windows, \(\sum v\le2(w-1)\) by monotonicity within each region and \(\sum u\le w/2\). Thus \(\sum(v+z)\le17w/4\). If the grade-1 middle has length less than \(J\), the split regions contain 32 disjoint windows of \(J\) levels even after discarding a remainder from each. This includes the bipartite case. One window has \(v+z\le17w/128\). Its smaller side has width \(w'\le145w/256\). Since \(91(145/256)^8<1\), we have \(J\ge C(w')^8\), contradicting induction.
+
+\sub{A long grade-1 middle}
+Otherwise keep grade-1 labels on \([g,h)\), including \(r\) exactly when its mate has grade 1. Among the non-root labels the difference of the two color counts is \(0,\pm1\), determining whether \(r\) is needed and its opposite color. The difference changes at most \(2(w-1)\) times, as each label has one interval and constant color there. Relabel \(r\) on each uninterrupted run of one required color.
+
+Of 12 disjoint windows of \(\lfloor J/12\rfloor\) levels, one sees at most \((w-1)/6\) changes. It gives a bipartite strip of width at most \(7w/6\). Its height is at least \(H/1100\) since \(H\ge4096\cdot3^8\). Now \(1100(7/6)^8<4096\), contradicting the bipartite theorem. \(\square\)
+\sect{4}{Pairs with missing links}
+In model B each nonempty level \(U_i\) contains slots \(x\), each representing two physical vertices \(R_x,L_x\) joined by an edge. An arc \(x\to y\) represents the edge \(L_xR_y\) from level \(i\) to level \(i+1\). The directed graph has indegree and outdegree at most two, with no parallel arcs. Use just the indicated edges. A complete strip with \(w\) slots per level and two disjoint perfect matchings between successive levels has \(Q=2w\).
+
+\sub{A monotone quantity for intervals}
+For \(m=\sum_i |U_i|\) and \(e\) arcs,
+\[
+ Q=2m-e=\sum_x(2-d^-(x))=\sum_x(2-d^+(x)).
+\]
+For any level \(j\) we also have
+\[
+ Q=2|U_j|+\sum_{i<j}\sum_{x\in U_i}(2-d^+(x))
+             +\sum_{i>j}\sum_{x\in U_i}(2-d^-(x)).
+\]
+Each arc is subtracted exactly once. In particular \(2|U_j|\le Q\). Restricting to a complete interval of levels cannot increase \(Q\), by this identity with \(j\) in the interval.
+
+\textbf{Proof of B.} Induct on \(Q\). If \(Q\le3\), every level has just one slot, so \(Q\ge H+1\). Suppose \(Q\ge4\), \(H\ge Q^7\), and there is no dyadic cycle. Put \(L=\lceil(3Q/4)^7\rceil\). The initial and final windows of \(L\) levels each have parameter greater than \(3Q/4\), by induction. Using the incoming deficit for the initial window and outgoing deficit for the final window gives
+\[
+ I=\sum_{\text{after the initial window}}(2-d^-)<Q/4,\qquad
+ O=\sum_{\text{before the final window}}(2-d^+)<Q/4 .
+\]
+
+\sub{Two complete transitions at a dyadic scale}
+An incomplete transition has at least two missing incidences among its outputs and inputs, since the sum of these two deficits is even. There are at most \(Q\) incomplete transitions. Take the largest power of two \(N\le H-2L-2Q-1\). With \(J=\lceil H/40\rceil\), we have \(N-1\ge12J\). Indeed,
+\[
+ N>\tfrac12(H-2L-2Q-1),\quad
+ L\le(3/4)^7H+1,\quad H\ge4096Q,\quad H\ge16384 .
+\]
+There are at least \(2Q+1\) ways to start a run of \(N+1\) levels within the middle. Each incomplete transition rules out at most two starts if we ask for the first and last transitions to be complete. Choose a valid run and renumber it from 0 to \(N\).
+
+\sect{5}{Two disjoint paths or a separator}
+Between levels \(1\) and \(N-1\), split each transition into two matchings by alternating along paths and even cycles of its bipartite graph. For this count take the larger matching at each transition. Together these give disjoint vertical paths. Let \(P\) be the number spanning the entire interior.
+
+Each selected matching leaves at most half of its transition's outgoing deficit in unmatched source slots. Let \(O_0\) be the global outgoing deficit strictly before the chosen \(U_1\). By the identity at \(U_1\) and the loss of paths after \(U_1\),
+\[
+ 2|U_1|\ge Q-I-O_0,\qquad
+ 2P\ge 2|U_1|-(O-O_0)\ge Q-I-O>Q/2 .
+\]
+Thus these paths occupy more than half of every interior level.
+
+\sub{The terminal pairs}
+Each complete end transition consists of alternating cycles. A four-cycle finishes the proof. Otherwise, at the first transition, take an \(R\) at level 1 and its two \(L\) neighbors at level 0. Their other \(R\) neighbors are distinct from each other and the initial \(R\). They are endpoints of a length-four path centered at that initial vertex. Each slot of \(U_1\) occurs twice as an endpoint as we vary the center. Since \(2P>|U_1|\), some pair \(A\) has both endpoints on spanning paths. Similarly at the final transition, some two persistent \(L\) vertices of \(U_{N-1}\) share an \(R\) neighbor in \(U_N\). Call this pair \(B\).
+
+If there are two vertex-disjoint directed paths from \(A\) to \(B\) in the interior slot graph, each lifts to \(N-1\) pair edges and \(N-2\) links. The two end paths meet the lifts only at their endpoints. In particular the lower center is neither starting slot. The resulting simple cycle has length \(2(2N-3)+4+2=4N\).
+
+\sub{Cutting on a separator}
+Otherwise, by directed Menger, deleting at most one slot, possibly a terminal, destroys every such route. Let \(S\) be the part reachable from \(A\) after deletion and \(T\) its complement, including any deleted slot. Every interior level meets both parts. At least one spanning path from \(A\) and one to \(B\) survive. The latter is unreachable throughout.
+
+Every arc from \(S\) to \(T\) ends at the deleted slot, so there are at most two. The reverse count exceeds this count by the outgoing minus incoming deficit on \(S\) in the interior strip, at most \(Q\). Hence there are at most \(Q+4\) crossing arcs.
+
+Among 12 disjoint windows of \(J\) interior levels one has at most \((Q+4)/12\le Q/6\) internal crossings. On splitting it, the two parameters sum to its local parameter plus the deleted crossings. The smaller is at most \(7Q/12\). Since \(40(7/12)^7<1\), induction applies. \(\square\)
+
+\sect{6}{Consequences for cubic graphs}
+In a connected bridgeless cubic graph choose a perfect matching \(M\). Its complement is a spanning 2-factor, a union of disjoint cycles.
+
+If there are bridges, deleting them and contracting the components gives a tree. A leaf component \(D\) has just one vertex \(y\) of internal degree two. The others have degree three. Each internal edge remains on a cycle. There is a perfect matching \(M\) of \(D-y\). Indeed, for \(S\subseteq V(D)\setminus\{y\}\), each odd component of \(D-y-S\) has odd boundary in \(D\) by degree sum, and thus at least three boundary edges since there are no internal bridges. Their boundaries total at most \(3|S|+2\). Hence there are at most \(|S|\) odd components. Apply Tutte's theorem. The same proof without \(y\) gives the bridgeless case, since a cubic graph has even order.
+
+In \(D\) the complement of \(M\) is a 2-factor including \(y\). For the criteria use only the \(n=2|M|\) matched vertices. Omitting \(y\) opens one cycle into a path. No new edge is inserted.
+
+\sub{An averaged bound for two choices of links}
+Assign phases in \(\mathbb Z/h\mathbb Z\) to the matched pairs, using every phase. Retain \(M\). Let \(e=n-\#\{\text{accepted additional edges}\}\). When there is a bridge this convention also counts the one unit lost in opening the cycle.
+
+\textbf{A.} Orient the 2-factor. Accept the remaining edges between matched vertices advancing by one phase. Use \(p=8,\ C=4096\), or \(C=1\) if the strip in each window is bipartite.
+
+\textbf{B.} Designate the two ends of each pair as \(L,R\). Accept only remaining edges \(L\to R\) advancing by one phase. Use \(p=7,\ C=1\). The designation is available in any cubic graph and the two classes are natural choices in a bipartite one.
+
+\panel{In the absence of a dyadic cycle, for integers \(t\ge1\) and \(Ct^p\le d\le h\),
+\[
+                         h(t+1)\le n+(d-1)e .
+\]}
+
+In each cyclic window of \(d\) phases use only steps between consecutive phases in its linear order. Its parameter \(w\) or \(Q\) is the physical population at the start plus the missing inputs at all later phases. In A we count path starts and in B free inputs. This parameter must exceed \(t\). Summing over the \(h\) starts counts each missing input \(d-1\) times. When \(e=0\) with \(u\) physical vertices per phase this gives \(h<Cu^p\).
+
+For integer times instead of phases, use the same acceptance rules with ordinary increment one. Compress empty levels while retaining only already accepted edges. The parameter is \(q=n-\#\{\text{accepted additional edges}\}\). As \(n\le qH\), we obtain \(n<Cq^{p+1}\).
+\sect{7}{Two detour sizes and a parity obstruction}
+A different way of correcting length extends the uniform detour criterion. Let \(a,b\ge0\) be integers. Write \(T=2^{a+b}\) and \(D=2^b d\), with \(d\) odd and positive.
+
+\sub{A two-scale criterion}
+Begin with a simple cycle of length \(2^b n\ge3\). On \(q\) edges there are alternative paths of length \(1+T\). On \(r\) other subpaths of the cycle there are alternatives adding \(D\) to the length of the subpath replaced. The replaceable portions are edge-disjoint. The new interiors are pairwise disjoint and disjoint from the base cycle. Consecutive portions may have a common endpoint.
+
+\panel{The following conditions suffice for a dyadic cycle, even if the initial length is not a multiple of \(T\):
+\[
+             r\ge2^a-1,\qquad n+d(2^a-1)\le2^a(q+1).
+\]}
+
+\textbf{Proof.} There exists \(0\le i<2^a\) with \(n+di=2^a s\). Choose the low bit to make the sum even and iterate after dividing by two. Taking \(i\) detours with increment \(D\) now gives length \(Ts\), where \(s\le q+1\). All the detours of increment \(T\) remain available. The least power \(2^j\ge s\) satisfies \(2^j\le2s-1\le s+q\). Taking \(2^j-s\) of the remaining detours suffices. The global control of interiors preserves simplicity throughout. \(\square\)
+
+The formal construction \code{EG.Mixed.adjust} converts the walk to an \code{EG.Detours} certificate with the original \(q\) uniform options. The theorem \code{EG.mixed\_power} then applies \code{EG.detour\_power}. The argument gives no guarantee that an arbitrary cycle admits the required alternatives.
+
+\sub{A stronger parity claim fails}
+Take eight labels and \(r=0\). The first level uses \((01)(23)(47)(58)\) and the last uses \((02)(13)(48)(57)\). Between them put any positive number of rows, alternating
+\[
+                    (12)(78)(03)(45),\qquad(18)(72)(04)(35)
+\]
+and starting with the first. No rung repeats at consecutive levels. A route from 1 to 2 exists, but within the middle rows each crossing alternates between \(\{1,7\}\) and \(\{2,8\}\) on the component containing 1. Every such route has odd crossing count. Thus one cannot prescribe an arbitrary root and demand even reachability merely by making the interval long.
+
+\sect{8}{Why girth does not decide applicability}
+\sub{Families detected at arbitrarily large girth}
+For A start with a triangular prism with three phases of two vertices. Orient the two triangular bases cyclically in parallel and use the other three edges as matched pairs. For B take three phases of three slots each and link successive phases by \(x\mapsto x\) and \(x\mapsto x+1\bmod3\) on slot indices, from \(L\) to \(R\). Close the phases cyclically. Both graphs are simple and cubic.
+
+To increase the girth, for a graph with edge set \(E\) replace each \(v\) by copies \((v,z)\) indexed by \(z\in\mathbb F_2^{E}\). Each edge \(f=uv\) lifts to the edges \((u,z)(v,z+\mathbf e_f)\). This projection is locally bijective. A simple cycle projects to a closed walk with no immediate reversal, including at its closure. Such a walk contains a simple cycle. If its length equaled the old girth, the projection would itself be simple, changing each of its edge bits just once. This is incompatible with closure upstairs. Girth thus increases strictly while phases, matchings and orientations lift.
+
+Repeat until the target girth is exceeded. Then repeat the whole phase pattern cyclically as many times as needed, sending the last transition of each copy to the next copy. This is another cover. It preserves the population per phase and cannot lower girth. The population is constant by the bijections in A or by counting the complete transitions in B. One may take any connected component, since each still meets all phases and cannot have larger width. Thus \(e=0\) in Section 6 and we can attain the required height.
+
+\sub{Expansion prevents the thresholds even in subgraphs}
+Suppose every set \(X\) of at most half the vertices in the ambient cubic graph has at least \(|X|/20\) edges leaving it. For a strip A or B with \(m'\) physical vertices put \(q=w\) or \(q=Q\). Each level has at most \(q\) physical vertices. Exactly \(2q\) incidences are missing from degree three. For A these are path ends, twice for a singleton. For B they are the missing inputs and outputs.
+
+Take the longest prefix \(X\) of levels with at most \(m'/2\) vertices. It has at least \(m'/2-q\) vertices. At most \(q\) retained edges cross the cut, since each transition has at most \(q\) edges. All other edges leaving the prefix use missing incidences. Therefore
+\[
+                   m'/2-q\le |X|\le20\cdot3q,\qquad 2H\le m'\le122q .
+\]
+Since \(q\ge2\), we get \(H<q^7\) in both models. No choice of subgraph, matching or phases can reach either sufficient height threshold in such a graph. This does not exclude other routes to a dyadic cycle.
+
+\sect{9}{The obstruction at arbitrarily large girth}
+We give the counting details to specify the expansion constant. Match \(3n\) half-edges uniformly at random, with three per vertex and \(n\) even. Write \(t=k/n\) for a set of size \(1\le k\le n/2\).
+
+\sub{Probability of insufficient expansion}
+If the boundary has size \(c\le k/20\), after choosing the \(c\) half-edges of this set that go outside, the remaining \(M=3k-c\) must pair among themselves. For even \(M\) the probability of the latter event is
+\[
+ \frac{\binom{3n/2}{M/2}}{\binom{3n}{M}}\ \le\
+       \left(\frac{k}{n}\right)^{M/2}.
+\]
+The equality follows by symmetry from counting unions of pairs and the upper bound by successive exposure. Odd \(M\) is impossible. Multiply by \(\binom nk\binom{3k}{c}\) and sum.
+
+Write \(H_2\) for binary entropy. We use the elementary bounds
+\(2^{a H_2(b/a)}/(a+1)\le\binom ab\le2^{a H_2(b/a)}\) obtained from the largest term of a binomial distribution with parameter \(b/a\). In particular \(3H_2(1/60)<0.4\), so \(\binom{3k}{c}\le2^{0.4k}\).
+
+For \(k\le n/100\), the bound at size \(k\) is
+\[
+                     (k+1)\bigl(\mathrm e\,2^{0.4}t^{19/40}\bigr)^k,
+\]
+since \(\binom nk\le(\mathrm e/t)^k\) and \(M/2\ge59k/40\). The base is below \(0.41\) and tends to zero for fixed \(k\). Summable domination gives \(o(1)\) for this range.
+
+For \(k\ge n/100\), the binomial ratio gives, up to polynomial factors, a base-two exponent at most
+\[
+ nH_2(t)+0.4k-\tfrac{3n}{2}H_2(M/(3n))
+ \le -\tfrac{19}{40}nH_2(t)+0.4k\le -0.55k .
+\]
+Here we used concavity, \(59t/60\le M/(3n)\le t\le 1/2\), and \(H_2(t)\ge2t\). This range also contributes \(o(1)\).
+
+\sub{Simplicity and girth}
+For fixed \(g\ge21\) the probability of no cycles of lengths \(1,\ldots,g-1\) tends to \(\exp(-\sum_{j=1}^{g-1}2^j/(2j))>0\) by the short-cycle Poisson limit for pairings, including loops and parallel pairs. The accompanying \code{SOURCES.md} gives the factorial-moment proof. Hence there are simple cubic graphs of girth at least \(g\) with the required expansion. They are connected and bridgeless. A smaller side of a bridge would have at most 20 vertices and minimum internal degree at least two, impossible at this girth.
+
+\sect{10}{What the Lean verification covers}
+\sub{Results starting from graph data}
+\code{Rail.System} specifies interval lifetimes and partial matchings. \code{Rail.Trip} encodes the upward route and its rung crossings. \code{Rail.close} constructs a repetition-free cycle of exact length. \code{Rail.pocket}, \code{Rail.fill}, \code{Rail.shorten} and \code{Rail.reached\_power} prove Section 1 from the existence of an even route under the specified end, scale and spare-level hypotheses. The final cycle and exact crossing count are outputs.
+
+\code{Rail.grade\_rung}, \code{grade\_mono}, \code{single\_flip}, \code{single\_colour}, \code{unreachable} and \code{phases} establish propagation, the bipartite rule and the intervals in Section 3. \code{EG.mixed\_power} proves the two-scale criterion from a detour certificate. \code{Barrier.order} starts from degree, expansion, deficit and a supplied cut.
+
+\sub{The two unformalized constructions}
+\panel{\textbf{Theorem A.} \code{Rail.polynomial} assumes \code{Rail.Descent}. To instantiate it for dyadic-free strips one still needs the extraction of both sides, path relabeling, aggregate change budgets and the embedding of the smaller strips. The formal developments include the root and scale selections and numerical averaging. \code{Rail.phase\_bound} also takes the population and defect sums as hypotheses.}
+
+\panel{\textbf{Theorem B.} \code{Seam.polynomial} assumes \code{Seam.Descent}. The decomposition into matchings, selection of terminal pairs, application of Menger and construction of the smaller instances are in prose. \code{Seam.join} checks the closing step given four paths, their lengths and disjointness. Other checked lemmas cover the direction of crossings, deficit arithmetic, choice of scale and averaging.}
+
+The uses of Tutte, the covers and the probabilistic existence proof are also in prose. The numerical induction theorems alone do not certify the two statements on the first page.
+
+\sub{Reproduction}
+From the note directory run \code{python3 -B verify.py} for the finite checks. Add \code{--mathlib PATH} for a prepared Mathlib 4.24.0 checkout. The kernel replay inspects 13 project modules and 353 theorems including generated ones. Its transitive axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The same Lean kernel performs the replay. The README specifies the exact revisions and commands.
+
+\sect{11}{Checks, sources and review questions}
+\sub{Finite stress tests}
+\code{stress.py} compared 14,000 parity queries against direct enumeration of decisions. Its input set included 8,074 small strips and 240 randomized strips. \code{forks.py} found two paths in 588 of 800 instances, a one-slot separator in 192 and an empty separator in 20. It tested the cost identities in 2,345 windows. The separate program \code{check\_cycle.py} verified simple cycles of lengths 1,024 and 256 on cubic graphs with 4,032 and 780 vertices. These examples test the closing mechanisms and need not attain the sufficient height bounds.
+
+\code{regression.py} checks the 122-vertex graph from \href{https://hexagonmath.org/2612.04340v1}{RA fangtang, Proposition 4.3}. Using the public data, the program compared pairs of simple half-paths to exclude lengths 4, 8 and 16, and found a cycle of length 32. This does not certify the treewidth claim or the rest of that paper. No finite check is used as a premise of either height bound.
+
+\sub{Sources and scope}
+The \href{https://itsdavis.com/}{Cinna Davis and OpenAI Codex} notes give the complete-strip setting, the endpoint geometry for the two-permutation problem and the motivation for approximate phases. In their \href{https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/full-rail-strip-cycles/}{full-rail recurrence} the width parameter is half the number of labels. In the \href{https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/two-permutation-strip-cycles/}{two-permutation recurrence} the width counts slots and the height counts transitions, one fewer than the number of levels here. The constants in our bounds are sufficient and no optimality is claimed.
+
+\href{https://arxiv.org/html/2609.28594v1}{Ducoffe and Dumitru, Theorem 2.5}, address a possible unique bridge in a minimal cubic counterexample. Section 6 needs no minimality assumption. Their Theorem 3.8 concerns general minimality and is not used to pass from cubic graphs to minimum degree three. We also do not assume the announced \href{https://hexagonmath.org/2612.07229v1}{large-girth theorem}. See \code{SOURCES.md} for references, proof details and data attribution.
+
+\sub{Request for external review}
+This work was developed with AI assistance and received a separate AI review and proof replay. It has not been validated by a human referee. We particularly welcome checks of the change budget for the root in Section 3, the persistent-path count and terminal geometry in Section 5, and the expansion obstruction in Sections 8--9. Both the full conjecture and its cubic restriction remain unresolved here.
+\label{last}
+\end{document}

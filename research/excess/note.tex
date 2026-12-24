@@ -1,0 +1,204 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,geometry,graphicx,microtype,xcolor,fancyhdr,hyperref}
+\geometry{left=24mm,right=24mm,top=26mm,bottom=25mm,headheight=16pt,headsep=14pt,footskip=32pt}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{142F43}
+\definecolor{teal}{HTML}{006B67}
+\definecolor{pale}{HTML}{E9F5F3}
+\definecolor{rust}{HTML}{96411D}
+\definecolor{slate}{HTML}{476479}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Ivaj},pdftitle={A polynomial excess of degree-three vertices in minimal counterexamples}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{teal}ERD\H OS PROBLEM 64 \hspace{6pt}/\hspace{6pt} NOTE 1}
+\fancyhead[R]{\sffamily\small\color{slate}DEGREE-THREE VERTICES}
+\fancyfoot[L]{\sffamily\small\color{slate}Ivaj\quad / \quad 24 December 2026\quad / \quad Research note}
+\fancyfoot[R]{\sffamily\small\color{slate}\thepage\quad/\quad\pageref*{last}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.035}
+\setlength{\emergencystretch}{2em}
+\newcommand{\sect}[2]{\clearpage\pdfbookmark[1]{#2}{sec#1}{\sffamily\bfseries\color{teal}#1}\enspace{\color{ink}\sffamily\bfseries\Large #2}\par\vspace{1pt}}
+\newcommand{\sub}[1]{\par\smallskip{\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\warn}[1]{{\sffamily\bfseries\color{rust}#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\panel}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}#1\end{minipage}}\par\endgroup}
+\newcommand{\heading}[1]{{\sffamily\bfseries\fontsize{23}{27}\selectfont #1\par}\smallskip{\sffamily\color{slate}Ivaj\quad$\cdot$\quad AI-assisted research\quad$\cdot$\quad For external review\par}\medskip}
+\newcommand{\problem}{\textbf{Erd\H os--Gy\'arf\'as conjecture.} Every nonempty finite simple graph with minimum degree at least three contains a simple cycle of length \(2^k\) for some integer \(k\ge2\). We call such a cycle \emph{dyadic}.}
+\begin{document}
+\color{ink}
+\pdfbookmark[1]{Statement and scope}{opening}
+\heading{A polynomial excess of degree-three\\vertices in minimal counterexamples}
+
+\problem
+
+Suppose a counterexample exists. Among all such graphs choose \(G\) of minimum order \(n\), breaking ties by minimum number of edges. Let \(\ell\) count its vertices of degree three, let \(h=n-\ell\), and set \(d=\ell-2h=3\ell-2n\).
+
+\panel{\textbf{Theorem.} With \(\eta=(2+\log_3 16)^{-1}\), one has
+\[
+               \boxed{\displaystyle \ell\ \ge\ \frac{2n}{3}+
+                                  \frac{n^\eta}{30}} .
+\]
+Equivalently, \(n\le(10d)^{2+\log_3 16}\). The proof uses a discrete count of marked positions on pairs of increasing paths.}
+
+\sub{How the bound arises}
+The auxiliary graph on high-degree vertices has few missing incidences if \(d\) is small. A decomposition into two families of paths then produces many marked positions. Two well-separated marks yield a cycle with an interval of possible lengths in \(G\). Dyadic avoidance forbids whole bands of differences. Translating each marked set by the \(3^j\) base-16 words with digits \(0,7,14\) gives disjoint copies at every scale \(j\).
+
+\sub{Relation to prior work}
+\href{https://arxiv.org/html/2609.28594v1}{Ducoffe and Dumitru, Theorem 3.7}, obtain \(\ell\ge 2n/3+1\).
+\href{https://github.com/ZackaryLoevseth/erdos-64-excess-degree-bounds}{Zackary Loevseth} previously stated \(3\ell\ge2n+s+4\), where \(s=\sum_{\deg v\ge4}(\deg v-4)\). The fixed bound \(3\ell\ge2n+4\) formalized here is an independent formalization of a consequence of that statement. The growing term above depends only on \(n\). It need not dominate the bound involving \(s\) on every input. No priority claim is made.
+
+\sub{Proof status}
+\warn{The written proof is only partly formalized.} The Lean theorem \code{EG.minimal\_polynomial} assumes \code{build}, the construction of a common \code{Layout} in the large-\(h\) case. Sections 2--4 supply that step in prose. Section 6 lists the precise boundary and verification instructions.
+
+Both the general conjecture and its cubic restriction remain open here. For cubic \(G\), \(d=n\), so this bound is automatic. The \href{https://github.com/Ivaj1/erdos-64-cubic-blocks/tree/main/research/strips}{companion note} studies two structures that can occur in cubic graphs.
+
+\sect{1}{The auxiliary graph and the deficit}
+Let \(L,H\) be the sets of degree-three and higher-degree vertices, respectively. An edge inside \(H\) could be deleted while preserving the minimum degree. Hence \(H\) is independent. A vertex with no neighbor in \(L\) could itself be deleted. In both arguments the remaining graph is nonempty and deletion cannot create a cycle. Thus every vertex has a neighbor in \(L\).
+
+For \(x\in L\), put \(t_x=|N(x)\cap H|\le2\) and define
+\[
+ \sigma=\sum_{x\in L}(2-t_x),\qquad s=\sum_{v\in H}(\deg_G(v)-4).
+\]
+Counting incidences between the two sets gives \(4h+s+\sigma=2\ell\), or \(2d=s+\sigma\).
+
+\sub{Doubling and degeneracy}
+Following Ducoffe and Dumitru, form \(M\) on \(H\). Each \(x\in L\) with \(t_x=2\) supplies one edge between its two high-degree neighbors. Call \(x\) its midpoint. Two parallel edges would give a four-cycle in \(G\). Thus \(M\) is simple.
+
+Every simple cycle of \(M\) lifts to a simple cycle of twice its length in \(G\). The midpoints, including that of the closing edge, are distinct and outside \(H\). In particular \(M\) has no dyadic cycle. Every nonempty subgraph of \(M\) has a vertex of degree at most two, since otherwise it would be a smaller counterexample. This uses minimality among all graphs in the conjecture.
+
+Set \(B=\sum_{v\in H}(4-\deg_M(v))_+\), where \(u_+=\max(u,0)\). At a high vertex the incidences lost in passing to \(M\) are precisely those to vertices with \(t_x=1\). Thus
+\[
+                        B\le \sigma\le 2d .
+\]
+If \(h>0\), degeneracy gives \(B>0\).
+
+\sub{A separate proof of the fixed corollary}
+When \(h\ge2\), deleting vertices of degree at most two until two remain gives \(|E(M)|\le2h-3\). Hence \(2d\ge B\ge4h-2|E(M)|\ge6\). Equality \(d=3\) forces \(s=0\) and \(\ell=2h+3\), making the degree sum \(4h+3\ell\) odd.
+
+If \(h=1\), let \(v\) be the high vertex. Every \(y\ne v\) has at most one neighbor in \(N(v)\), by four-cycle avoidance. Thus \(y\) has at least two neighbors outside \(N(v)\). Choose one such neighbor \(z\ne v\). Applying the same fact to \(z\) gives at least three vertices outside \(N(v)\), including \(z\) itself. Therefore \(n\ge7\) and \(d=n-3\ge4\). For \(h=0\), \(d=n\ge4\). This proves \(d\ge4\) in all cases.
+
+\sect{2}{Pairs and intervals of simple cycle lengths}
+Each midpoint has just one neighbor in \(L\). When this neighbor is another midpoint, pair the two corresponding edges of \(M\). The pairing is partial and uses each edge at most once.
+
+\sub{Why the paired edges meet}
+If two paired midpoints had four distinct high neighbors, deleting the midpoints would remove at most one incidence at each surviving vertex, affecting only high vertices. This contradicts minimality of the order. Two common high neighbors would make a four-cycle. Thus paired edges share exactly one endpoint.
+
+Let \(b\) count unpaired midpoints. Each has a neighbor \(x\in L\) with \(t_x\le1\). Such an \(x\) can account for at most \(3-t_x\le2(2-t_x)\) unpaired midpoints. Consequently
+\[
+                 b\le2\sigma,\qquad 8B+b\le10\sigma\le20d .
+\]
+
+\sub{Simultaneous substitutions}
+Fix a simple \(r\)-cycle \(C\) of \(M\). Let \(a,u\) count pairs represented twice and once on \(C\). Let \(c\) count its unpaired edges. Thus \(2a+u+c=r\) and \(c\le b\). Begin with the doubled cycle in \(G\), viewed as a cyclic sequence of turns from a midpoint through a high vertex to the next midpoint.
+
+\textbf{Two representatives.} Both edges occur at their common endpoint, necessarily consecutively. One may omit this endpoint and take the direct edge between the two midpoints. The two incidences of this turn are already paired with each other.
+
+\textbf{One representative.} At the common endpoint of the pair, insert the absent midpoint between the used midpoint and that endpoint. This adds one edge. If two different such pairs meet at a turn, both insertions are allowed, on opposite sides of its high vertex.
+
+The absent mates are distinct by the involution and are outside the original cycle. No insertion needs a vertex deleted by a shortcut. The list retaining all original vertices and inserting every absent mate is repetition-free. Starting at a midpoint, every other choice produces a sublist in cyclic order, with the required adjacencies also at the closure. These independent choices realize every integer in
+\[
+ [L(C),U(C)]=[2r-a,\,2r+u],\qquad
+ 3U(C)-4L(C)=u-2c\ge-2b .                         \tag{1}
+\]
+In particular \(L(C)\) is a sum of local weights on its high vertices. The weight is 1 when the turn uses paired edges and 2 otherwise.
+\sect{3}{Increasing paths and marked positions}
+Assume \(h>0\) and \(h\ge100B\). Take a degeneracy order of \(M\), deleting a vertex of current degree at most two at each step. Orient edges towards the later endpoint. Write \(i_v,o_v\) for indegree and outdegree \emph{before} trimming. Keep \(\min(2,i_v)\) incoming edges at every \(v\) to obtain a spanning graph \(J\). Since \(o_v\le2\),
+\[
+ K=2h-|E(J)|=\sum_v(2-i_v)_+\le\sum_v(4-i_v-o_v)_+=B .
+\]
+We continue to read pairings in the original \(M\), including mates outside \(J\).
+
+\sub{Two path partitions}
+Split every vertex into an outgoing and an incoming copy. The bipartite graph of retained arcs has maximum degree two, so its paths and even cycles can be colored alternately red and blue. After identifying the copies, each color has at most one incoming and one outgoing edge per vertex and no directed cycle. Each color therefore partitions the vertices into increasing paths, counting isolated vertices. A color with \(e'\) edges gives \(h-e'\) paths, hence there are \(K\) paths in total.
+
+Partition the order into consecutive blocks of \(B\) vertices, except possibly the last. For each unordered pair \(R,T\) of distinct paths of one color, read the vertices of \(R\cup T\) in the common order. Give an internal vertex the turn weight from (1), and each path endpoint weight 2, including a singleton only once. Replace each vertex by its weight in consecutive integer positions. The strip of positions is \(0,\ldots,W_{RT}-1\).
+
+Mark all positions of a block for this pair when a component of \(J\) inside the block meets both paths. Denote the marked set by \(E_{RT}\). A shortest connection in this block has interior disjoint from both paths. Connections in different blocks are disjoint. Together with the segments of \(R,T\) between them, they form a simple cycle \(C\).
+
+\begin{center}\includegraphics[width=.83\linewidth]{figure.pdf}\end{center}
+
+For marks \(x<y\) in different blocks, every path vertex in a strictly intermediate block is on \(C\) with its original turn. Their total weight \(m_0\) is common to both counts. The two end blocks contain at most \(2B\) vertices in all, each contributing at most 2 to either count. Thus
+\[
+ L(C)=m_0+e_0,\quad y-x=m_0+e_1,\quad 0\le e_0,e_1\le4B . \tag{2}
+\]
+In a single block \(y-x\le2B\).
+
+\sect{4}{Counting the marks and excluding differences}
+Put \(A=\sum_{R,T}|E_{RT}|\), summing over all the unordered pairs above. A color with \(k\) paths of total weight \(w\le2h\) contributes \(\binom{k}{2}\) pairs and \((k-1)w\) to the sum of widths. Thus there are at most \(K^2/2\le2d^2\) pairs and \(\sum W_{RT}\le2Kh\le4dh\).
+
+\sub{The lower count}
+A path meets a given block in a connected segment by monotonicity, so it meets at most one component there. Fix such a component of order \(m\), meeting \(p\) red and \(q\) blue paths. Write \(w=p+q\) and let \(w_R,w_B\) be its two total weights, inherited from the global paths. Its red and blue segments supply exactly \(m-p\) and \(m-q\) edges.
+
+For a path pair marked by this component all of its block positions are in the component. Conversely every vertex contributes its red weight to each pair of its red path with another red path through the component, and similarly for blue. Therefore the exact contribution to \(A\) is
+\[
+    w_R(p-1)+w_B(q-1)\ \ge\ m(w-2)\ \ge\ 2m-w .
+\]
+For the last inequality, \(w\ge4\) suffices immediately. If \(w=2\), having \(2m-2\) edges forces \(m=1\) by degeneracy. If \(w=3\), having \(2m-3\) edges forces \(m\le3\). Otherwise deleting vertices of degree at most two until four remain leaves at least five edges on four vertices, forcing a four-cycle in \(M\). This also shows exactly where square avoidance enters.
+
+In any one block the component values of \(w\) sum to at most \(K\). Summing and using \(K\le B\) gives
+\[
+             A\ge2h-K\lceil h/B\rceil\ge h-B\ge99h/100.       \tag{3}
+\]
+
+\sub{Forbidden differences}
+Let \(S\) be the least power of two with \(2S\ge8B+b\). Since \(B>0\),
+\(S<8B+b\le20d\). For every \(P=2^k\), \(k\ge2\), no two marks of the same pair can have a positive difference in
+\[
+                           [3P/4+S,\ P-S].                     \tag{4}
+\]
+Indeed one block cannot span this far. For different blocks, (2) would give \(3P/4+b/2\le L(C)\le P\). Then (1) implies \(U(C)\ge P\), realizing the forbidden length.
+
+\sect{5}{A discrete packing argument}
+For an arbitrary integer \(j\ge0\) translate each fixed marked set by the \(3^j\) offsets
+\[
+           S\sum_{i=0}^{j-1} a_i 16^i,\qquad a_i\in\{0,7,14\}.
+\]
+For two distinct offsets, let \(t\) be the highest differing index and \(Q=S16^t\). Their absolute difference has leading contribution \(7Q\) or \(14Q\), with an error at most \(14(Q-S)/15\le Q-S\). It lies in
+\[
+                 [6Q+S,8Q-S]\quad\text{or}\quad[13Q+S,15Q-S].
+\]
+These intervals lie in (4) for \(P=8Q\) or \(16Q\), respectively. Hence the translates of each \(E_{RT}\) are disjoint. They fit in the first \(W_{RT}+S16^j\) nonnegative integer positions. Summing over the pairs at one common scale gives
+\[
+          3^j A \le \sum W_{RT}+\#\{\text{pairs}\}\,S16^j
+                 \le 4dh+40d^3 16^j .                         \tag{5}
+\]
+
+\sub{Choosing the scale}
+Put \(\lambda=\log_3 16\) and choose the least \(j\) with \(2\cdot3^j\ge11d\). Then \(j\ge1\), \(2\cdot3^j\le33d\), and \(16^j=(3^j)^\lambda\). Equations (3) and (5) give
+\[
+                     (0.99\cdot3^j-4d)h\le40d^3 16^j.
+\]
+\textbf{When \(3^j\le10d\)}, the coefficient of \(h\) is at least \(1.445d\). Thus \(h\le28d^2 16^j\), and
+\[
+               n=3h+d\le100d^2 16^j\le(10d)^{2+\lambda}.
+\]
+\textbf{When \(3^j>10d\)}, the coefficient is at least \(5.9d\). Hence \(h\le7d^2 16^j\), and
+\[
+ n\le22d^2 16^j\le22d^2\big((33/20)10d\big)^\lambda
+        \le (10d)^{2+\lambda}
+\]
+because \(0<\lambda<3\) and \(22(33/20)^3<100\).
+
+If \(0<h<100B\), then \(n=3h+d\le601d\le(10d)^{2+\lambda}\) using \(d\ge1\) and \(\lambda>1\). If \(h=0\), then \(d=n\). In all cases \(d\ge n^\eta/10\), and \(d=3\ell-2n\) proves the theorem. \(\square\)
+
+\sect{6}{Proof status and reproducibility}
+\sub{What Lean checks}
+The model \code{EG.Minimal} uses finite neighbor sets, symmetric adjacency, no loops, minimum degree three and dyadic avoidance. Cycles have an explicit closing edge and a list of distinct vertices. Smaller graphs are excluded on proper nonempty subsets of the labels, which suffice by relabeling. At fixed order it only needs minimality against proper spanning subgraphs, implied by minimizing edge count.
+
+\code{EG.minimal\_four} proves \(2n+4\le3\ell\) from this model. This is the fixed consequence of Loevseth's earlier statement identified on the first page. It does not formalize the extra term \(s\). The checked developments include the auxiliary graph, cycle doubling, degeneracy, the incidence counts, local pairing facts, the substitution interval from a \code{Route}, and the numerical argument through real powers.
+
+\panel{\textbf{The remaining hypothesis.} \code{EG.minimal\_polynomial} requires \code{build}. In the branch \(h>0,\ 100B\le h\), it asks for a witness of \code{EG.Layout}. The written proof constructs the two path partitions, the \code{Route} with a repetition-free order and the end-block estimates for each relevant pair of marks, and the common identities for the component and pair counts. Constructing those data from the graph in Lean remains open.}
+
+\sub{How to check}
+From this note's directory run \code{python3 -B verify.py} for the integrity and finite checks. Add \code{--mathlib PATH} for a prepared Mathlib 4.24.0 checkout. The accompanying README fixes the exact revisions. The kernel replay covers 17 project modules and 417 theorems, counting generated declarations. The transitive axiom set is \code{propext}, \code{Classical.choice}, \code{Quot.sound}.
+
+The finite tests enumerate 25,400 admissible two-color assignments through six ordered vertices and examine 406,398 consecutive blocks in the square-free cases. An independent checker validates a separate optional-detour example on 576 vertices. Neither experiment is a premise of the theorem.
+
+\sub{Attribution and request for review}
+See \href{https://arxiv.org/html/2609.28594v1}{Ducoffe--Dumitru}, \href{https://github.com/ZackaryLoevseth/erdos-64-excess-degree-bounds}{Loevseth} and his \href{https://github.com/ZackaryLoevseth/Erd-s-Problem-64/blob/main/proofs/minimal-counterexample-excess-theorem.md}{archive}, \href{https://ajbisch.github.io/papers/erdos-gyarfas.html}{Bisch on pairs}, and \href{https://hexagonmath.org/pdf/2612.01080v1}{MathLab, Sections 4--5}. This AI-assisted note received a separate AI review and proof replay. It has not received human validation. We invite particular scrutiny of the simultaneous substitutions, equation (2), and the double count in Section 4.
+\label{last}
+\end{document}
